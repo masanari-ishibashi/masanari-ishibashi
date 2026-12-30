@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "KindNote",
-    "slug": "kindnote",
+    "name": "そっと帖",
+    "slug": "sottocho",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kindnote",
+    "scheme": "sottocho",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.kindnote"
+      "bundleIdentifier": "app.sottocho.journal"
     },
     "android": {
-      "package": "com.example.kindnote",
+      "package": "app.sottocho.journal",
       "adaptiveIcon": {
-        "backgroundColor": "#FAFAF9",
+        "backgroundColor": "#F5EFE3",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"

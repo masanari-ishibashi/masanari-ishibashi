@@ -19,7 +19,7 @@ export type KeyValueStorage = {
   setItem(key: string, value: string): void;
 };
 
-const STORAGE_KEY = 'kindnote.entries.v1';
+const STORAGE_KEY = 'sottocho.entries.v1';
 
 // In-memory repository with optional persistence to a key-value store.
 // Used for the web preview (expo-sqlite's web support is still experimental)

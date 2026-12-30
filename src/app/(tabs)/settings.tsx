@@ -210,7 +210,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text className="px-1 text-center text-xs leading-5 text-ink-faint">
-          {APP_NAME} は、誰かに見せるためではなく{'\n'}
+          {APP_NAME}は、誰かに見せるためではなく{'\n'}
           自分のために続ける、私的なジャーナルです。
         </Text>
       </ScrollView>

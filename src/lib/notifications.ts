@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { DEFAULT_REMINDER_HOUR, DEFAULT_REMINDER_MINUTE } from '@/config';
+import { APP_NAME, DEFAULT_REMINDER_HOUR, DEFAULT_REMINDER_MINUTE } from '@/config';
 
 // Optional, opt-in, on-device only. The copy is deliberately gentle and never
 // guilt-trips about missed days — it merely offers a soft invitation.
@@ -47,7 +47,7 @@ export async function scheduleDailyReminder(
 
   await Notifications.scheduleNotificationAsync({
     identifier: REMINDER_IDENTIFIER,
-    content: { title: 'KindNote', body },
+    content: { title: APP_NAME, body },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       // Route to our own channel so Android shows it under the gentle name.

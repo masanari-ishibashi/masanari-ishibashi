@@ -20,7 +20,7 @@ const valid = {
 
 describe('parseBackup', () => {
   it('accepts the app export format', () => {
-    const raw = JSON.stringify({ schema: 'kindnote', version: 1, entries: [valid] });
+    const raw = JSON.stringify({ schema: 'sottocho', version: 1, entries: [valid] });
     expect(parseBackup(raw)).toEqual([valid]);
   });
 

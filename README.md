@@ -1,8 +1,8 @@
-# KindNote 🌱
+# そっと帖 🌱
 
 > ちょっとした善行・感謝・プレゼントを **自分のためだけに** そっと記録する、私的ジャーナル。
 
-KindNote は「贈り合い」アプリではありません。誰かに送る・見せる・競うための機能は
+そっと帖は「贈り合い」アプリではありません。誰かに送る・見せる・競うための機能は
 意図的に持たず、**自分が気づいた小さな良い瞬間を、長く積み上げて見返す** ことだけに
 価値を置いています。
 
@@ -182,12 +182,31 @@ Play Console の「内部テスト」トラックにアップロードし、テ�
 
 ---
 
-## アイコン / スプラッシュの差し替え
+## アイコン / スプラッシュ
 
-PoC 用にプレースホルダ画像を `assets/images/` に置いています。
+アイコンは「そっと書き留めた小さな良いことが芽吹く」イメージの双葉です。
+すべての画像は `scripts/make-icons.js` の SVG 1つから生成しています。
 
-| 用途 | ファイル | 推奨サイズ |
+| 用途 | ファイル | 仕様 |
 | --- | --- | --- |
+| アプリアイコン（iOS ほか） | `assets/images/icon.png` | 1024×1024・透過なし（iOS 要件） |
+| Android アダプティブ前景 | `assets/images/android-icon-foreground.png` | 1024×1024・透過・マークは中央 62% |
+| Android アダプティブ背景 | `assets/images/android-icon-background.png` | 1024×1024・生成り色 `#F5EFE3` |
+| Android テーマアイコン | `assets/images/android-icon-monochrome.png` | 白一色のシルエット |
+| スプラッシュ | `assets/images/splash-icon.png` | 透過・ライト/ダーク両方の背景で使用 |
+| Web favicon | `assets/images/favicon.png` | 48×48 |
+
+デザインを変えるときは `scripts/make-icons.js` の `mark()` を編集して再生成します。
+
+```bash
+npm i -D playwright && npx playwright install chromium
+node scripts/make-icons.js assets/images
+```
+
+背景色などは `app.json`（`expo-splash-screen` / `adaptiveIcon.backgroundColor`）と
+`src/global.css` の色トークンで調整できます。
+
+--- | --- | --- |
 | アプリアイコン | `assets/images/icon.png` | 1024×1024 |
 | スプラッシュ画像 | `assets/images/splash-icon.png` | 透過 PNG（中央配置） |
 | Android アダプティブ前景 | `assets/images/android-icon-foreground.png` | 1024×1024 |

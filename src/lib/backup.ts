@@ -4,13 +4,14 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 
+import { APP_NAME } from '@/config';
 import { getRepository } from '@/data';
 import { ENTRY_TYPES, type Entry } from '@/data/types';
 
 const SCHEMA_VERSION = 1;
 
 type BackupFile = {
-  schema: 'kindnote';
+  schema: 'sottocho';
   version: number;
   exportedAt: string;
   entries: Entry[];
@@ -21,13 +22,13 @@ type BackupFile = {
 export async function exportEntries(): Promise<{ count: number; uri: string }> {
   const entries = await getRepository().exportAll();
   const payload: BackupFile = {
-    schema: 'kindnote',
+    schema: 'sottocho',
     version: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     entries,
   };
 
-  const filename = `kindnote-backup-${new Date()
+  const filename = `sottocho-backup-${new Date()
     .toISOString()
     .slice(0, 10)}.json`;
   const uri = (FileSystem.cacheDirectory ?? '') + filename;
@@ -36,7 +37,7 @@ export async function exportEntries(): Promise<{ count: number; uri: string }> {
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, {
       mimeType: 'application/json',
-      dialogTitle: 'KindNote のバックアップを保存',
+      dialogTitle: `${APP_NAME}のバックアップを保存`,
       UTI: 'public.json',
     });
   }

@@ -1,0 +1,28 @@
+name: privacy-guard
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan for personal / company-identifying data
+        env:
+          # Real names, company names, domains... kept out of the repo on purpose.
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+          PRIVACY_GUARD_REQUIRE_DENYLIST: "1"
+          # Passed through env (not inlined) so untrusted text cannot inject shell.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/privacy_guard.py ci

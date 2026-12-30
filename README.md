@@ -55,8 +55,9 @@ KindNote は「贈り合い」アプリではありません。誰かに送る�
 ### なぜ NativeWind か
 ユーティリティクラスで **配色・余白・ダーク/ライトを一箇所（`tailwind.config.js` +
 `src/global.css`）に集約** でき、片手で素早く作る UI の試行錯誤が速いためです。
-セマンティックな色トークンを CSS 変数で定義し、`.dark:root` の変数切り替えで端末の
-カラースキームに自動追従させています（クラス名を二重に書かずに済む）。
+セマンティックな色トークンを CSS 変数で定義し、ダーク用の値を
+`@media (prefers-color-scheme: dark)` に置くことで端末のカラースキームに自動追従させて
+います（クラス名を二重に書かずに済む。iOS/Android/Web すべて同じ仕組みで動く）。
 
 ---
 
@@ -80,14 +81,20 @@ src/
     types.ts                #   ドメイン型（Entry など）
     repository.ts           #   EntryRepository インターフェース
     sqlite.ts               #   SQLite 実装（SQLを知る唯一の場所）
-    index.ts                #   getRepository() シングルトン
+    memory.ts               #   メモリ実装（Web プレビュー用・localStorage に保存）
+    index.ts                #   getRepository()（iOS/Android → SQLite）
+    index.web.ts            #   getRepository()（Web → メモリ実装）
+    __tests__/              #   両実装に同じ仕様テストを流す契約テスト
   store/
     useEntryStore.ts        # Zustand（リポジトリを包む）
   lib/
     analytics.ts            # 計測の抽象化（1ファイル / 未設定でも完全動作）
     notifications.ts        # ローカル通知
     backup.ts               # JSON エクスポート / インポート
+    dialog.ts               # 削除確認ダイアログ（iOS/Android/Web 共通）
     date.ts                 # 日付ユーティリティ
+  test/
+    sqliteShim.ts           # テスト用: expo-sqlite を Node 内蔵 SQLite で代替
   theme/
     tokens.ts               # 種別ごとのラベル・色クラス・絵文字
   config.ts                 # 差し替え用定数（FB URL / 計測キー / 既定時刻）
@@ -99,6 +106,10 @@ src/
 Supabase 同期などに移行する場合は、同じインターフェースを満たすクラス
 （例: `SupabaseEntryRepository`）を実装し、`src/data/index.ts` の `getRepository()`
 で差し替えるだけで UI 変更は不要です。
+
+`src/data/__tests__/repository.contract.test.ts` は **すべての実装に同じ仕様テストを流す**
+契約テストです。新しい実装（Supabase など）を足したら、ここに1行追加すれば
+既存の挙動（並び順・絞り込み・集計・取り込み）と一致しているかを確認できます。
 
 ---
 
@@ -121,10 +132,24 @@ npx expo start
 > 同梱されているため、Expo Go で一通り動作確認できます。ローカル通知も Expo Go で
 > 受け取れます（プッシュ通知は対象外＝本アプリは使いません）。
 
-### 型チェック
+### ブラウザでのプレビュー
+```bash
+npm run web
+```
+スマホが手元にないときの確認用です。Expo の Web 版 SQLite はまだ試験提供のため、
+Web では保存先を `localStorage`（`src/data/memory.ts`）に切り替えています。
+リマインド通知とバックアップの書き出し／取り込みはスマホアプリでのみ使えます。
+
+### 型チェック / テスト
 ```bash
 npm run typecheck
+npm test
 ```
+テストは Node 22.13 以上が必要です（内蔵の `node:sqlite` で本物の SQL を検証するため）。
+PR では GitHub Actions（`.github/workflows/ci.yml`）で両方が自動実行されます。
+
+> 開発サーバー起動中に `src/global.css` を編集すると、NativeWind と Expo のファイル監視が
+> ぶつかってサーバーが落ちることがあります。その場合は `npx expo start` で再起動してください。
 
 ---
 

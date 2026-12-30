@@ -4,14 +4,15 @@ import { Text, View } from 'react-native';
 // it states the philosophy — this journal is for you, not for anyone else.
 export function EmptyState() {
   return (
-    <View className="flex-1 items-center justify-center px-10">
+    <View className="flex-1 items-center justify-center px-8">
       <Text className="mb-4 text-5xl">🌱</Text>
-      <Text className="mb-2 text-center text-lg font-semibold text-ink">
+      <Text className="mb-3 text-center text-lg font-semibold text-ink">
         誰かに見せるためではなく、{'\n'}自分のために。
       </Text>
+      {/* Short lines with explicit breaks so phrases never split mid-word. */}
       <Text className="text-center text-[15px] leading-6 text-ink-soft">
-        その日の小さな善行や、ありがとうの気持ち、{'\n'}
-        贈ったり受け取ったりしたものを、{'\n'}
+        小さな善行や、ありがとうの気持ち。{'\n'}
+        贈ったもの、受け取ったもの。{'\n'}
         そっと書き留めておく場所です。
       </Text>
       <Text className="mt-6 text-center text-sm text-ink-faint">

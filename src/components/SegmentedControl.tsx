@@ -38,6 +38,7 @@ export function SegmentedControl<T>({
             }
           >
             <Text
+              numberOfLines={1}
               className={`text-sm ${active ? 'font-semibold text-ink' : 'text-ink-soft'}`}
             >
               {seg.label}

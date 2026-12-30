@@ -24,6 +24,7 @@ import { exportEntries, importEntries } from '@/lib/backup';
 import {
   cancelDailyReminder,
   isReminderScheduled,
+  remindersSupported,
   requestPermission,
   scheduleDailyReminder,
 } from '@/lib/notifications';
@@ -139,10 +140,14 @@ export default function SettingsScreen() {
             <View className="flex-1 pr-3">
               <Text className="text-[16px] text-ink">毎日そっと思い出す</Text>
               <Text className="mt-0.5 text-xs text-ink-faint">
-                急かしません。書けない日があって大丈夫。
+                {remindersSupported
+                  ? '急かしません。書けない日があって大丈夫。'
+                  : 'スマホのアプリで使える機能です。'}
               </Text>
             </View>
-            <Switch value={reminderOn} onValueChange={toggleReminder} />
+            {remindersSupported ? (
+              <Switch value={reminderOn} onValueChange={toggleReminder} />
+            ) : null}
           </Row>
           {reminderOn ? (
             <>

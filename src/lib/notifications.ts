@@ -6,6 +6,7 @@ import { DEFAULT_REMINDER_HOUR, DEFAULT_REMINDER_MINUTE } from '@/config';
 // Optional, opt-in, on-device only. The copy is deliberately gentle and never
 // guilt-trips about missed days — it merely offers a soft invitation.
 const REMINDER_IDENTIFIER = 'daily-gentle-reminder';
+const ANDROID_CHANNEL_ID = 'reminders';
 
 const GENTLE_MESSAGES = [
   '今日の小さな良いこと、ひとつ思い出してみる？',
@@ -13,7 +14,12 @@ const GENTLE_MESSAGES = [
   '心が少し動いたこと、よかったら書き留めてみて。',
 ];
 
+// Local scheduled notifications only exist on iOS/Android. On web every
+// function below is a safe no-op so screens never crash.
+export const remindersSupported = Platform.OS === 'ios' || Platform.OS === 'android';
+
 export async function requestPermission(): Promise<boolean> {
+  if (!remindersSupported) return false;
   const settings = await Notifications.getPermissionsAsync();
   if (settings.granted) return true;
   const req = await Notifications.requestPermissionsAsync();
@@ -26,10 +32,11 @@ export async function scheduleDailyReminder(
   hour = DEFAULT_REMINDER_HOUR,
   minute = DEFAULT_REMINDER_MINUTE
 ): Promise<void> {
+  if (!remindersSupported) return;
   await cancelDailyReminder();
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('reminders', {
+    await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
       name: 'やさしいリマインド',
       importance: Notifications.AndroidImportance.DEFAULT,
     });
@@ -43,6 +50,8 @@ export async function scheduleDailyReminder(
     content: { title: 'KindNote', body },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      // Route to our own channel so Android shows it under the gentle name.
+      channelId: ANDROID_CHANNEL_ID,
       hour,
       minute,
     },
@@ -50,6 +59,7 @@ export async function scheduleDailyReminder(
 }
 
 export async function cancelDailyReminder(): Promise<void> {
+  if (!remindersSupported) return;
   try {
     await Notifications.cancelScheduledNotificationAsync(REMINDER_IDENTIFIER);
   } catch {
@@ -58,6 +68,11 @@ export async function cancelDailyReminder(): Promise<void> {
 }
 
 export async function isReminderScheduled(): Promise<boolean> {
-  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-  return scheduled.some((n) => n.identifier === REMINDER_IDENTIFIER);
+  if (!remindersSupported) return false;
+  try {
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    return scheduled.some((n) => n.identifier === REMINDER_IDENTIFIER);
+  } catch {
+    return false;
+  }
 }

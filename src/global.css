@@ -4,8 +4,9 @@
 
 /*
  * Semantic color tokens as RGB channel triples so Tailwind's `<alpha-value>`
- * works. `.dark:root` is toggled by NativeWind based on the device color
- * scheme, giving us automatic light/dark theming from a single set of classes.
+ * works. The dark set lives in a `prefers-color-scheme` media query, which
+ * NativeWind maps to the device appearance on iOS/Android and browsers apply
+ * natively on web — automatic light/dark from a single set of classes.
  */
 :root {
   --bg: 250 250 249; /* warm off-white */
@@ -25,20 +26,22 @@
   --gift-soft: 219 233 248;
 }
 
-.dark:root {
-  --bg: 18 18 17;
-  --surface: 28 28 26;
-  --surface-2: 38 38 35;
-  --border: 56 55 51;
-  --ink: 240 239 235;
-  --ink-soft: 176 173 166;
-  --ink-faint: 124 121 114;
-  --accent: 176 168 160;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 18 18 17;
+    --surface: 28 28 26;
+    --surface-2: 38 38 35;
+    --border: 56 55 51;
+    --ink: 240 239 235;
+    --ink-soft: 176 173 166;
+    --ink-faint: 124 121 114;
+    --accent: 176 168 160;
 
-  --kindness: 110 200 140;
-  --kindness-soft: 32 56 42;
-  --gratitude: 224 180 90;
-  --gratitude-soft: 58 48 26;
-  --gift: 130 180 240;
-  --gift-soft: 28 44 64;
+    --kindness: 110 200 140;
+    --kindness-soft: 32 56 42;
+    --gratitude: 224 180 90;
+    --gratitude-soft: 58 48 26;
+    --gift: 130 180 240;
+    --gift-soft: 28 44 64;
+  }
 }

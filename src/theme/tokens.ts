@@ -48,6 +48,12 @@ export const DIRECTION_LABEL: Record<'did' | 'received', string> = {
   received: '受け取った・感じた',
 };
 
+// Compact variant for segmented controls, where three options share one row.
+export const DIRECTION_SHORT_LABEL: Record<'did' | 'received', string> = {
+  did: '自分がした',
+  received: '受け取った',
+};
+
 // A small, friendly palette for the optional emoji picker.
 export const EMOJI_CHOICES = [
   '🌱', '🙏', '🎁', '☕️', '🌼', '😊', '💌', '🍪',

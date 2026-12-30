@@ -1,5 +1,5 @@
 import { Link, useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,7 +11,7 @@ import {
 
 import { EntryCard } from '@/components/EntryCard';
 import { EmptyFiltered, EmptyState } from '@/components/EmptyState';
-import { FilterBar } from '@/components/FilterBar';
+import { FilterBar, FilterToggle } from '@/components/FilterBar';
 import { Screen } from '@/components/Screen';
 import type { Entry } from '@/data/types';
 import { formatDateHeader } from '@/lib/date';
@@ -40,6 +40,7 @@ export default function TimelineScreen() {
   const loadingMore = useEntryStore((s) => s.loadingMore);
   const refresh = useEntryStore((s) => s.refresh);
   const loadMore = useEntryStore((s) => s.loadMore);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const sections = useMemo(() => toSections(entries), [entries]);
   const hasAnyFilter = !!filter.type || !!filter.person || !!filter.direction;
@@ -47,11 +48,15 @@ export default function TimelineScreen() {
 
   return (
     <Screen>
-      <View className="flex-row items-end justify-between px-5 pb-1 pt-2">
+      <View className="flex-row items-center justify-between px-5 pb-1 pt-2">
         <Text className="text-2xl font-bold text-ink">記録</Text>
+        <FilterToggle
+          expanded={filtersOpen}
+          onPress={() => setFiltersOpen((v) => !v)}
+        />
       </View>
 
-      <FilterBar />
+      <FilterBar expanded={filtersOpen} />
 
       {isEmpty ? (
         hasAnyFilter ? (

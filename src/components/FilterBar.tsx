@@ -1,22 +1,44 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { TypeChip } from '@/components/TypeChip';
 import { ENTRY_TYPES, type Direction } from '@/data/types';
 import { useEntryStore } from '@/store/useEntryStore';
-import { DIRECTION_LABEL } from '@/theme/tokens';
+import { DIRECTION_SHORT_LABEL } from '@/theme/tokens';
+
+// Toggle for the extra (direction + person) filters. Lives in the screen
+// header so it is never clipped by the horizontally scrolling chip row.
+export function FilterToggle({
+  expanded,
+  onPress,
+}: {
+  expanded: boolean;
+  onPress: () => void;
+}) {
+  const filter = useEntryStore((s) => s.filter);
+  const extraActive = !!filter.person || !!filter.direction;
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      className="flex-row items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5"
+    >
+      {extraActive ? <View className="h-1.5 w-1.5 rounded-full bg-ink" /> : null}
+      <Text className="text-sm text-ink-soft">
+        絞り込み {expanded ? '▲' : '▼'}
+      </Text>
+    </Pressable>
+  );
+}
 
 // Filtering for the timeline: by type (always visible), and optionally by
 // direction + person (revealed on demand to keep the default view calm).
-export function FilterBar() {
+export function FilterBar({ expanded }: { expanded: boolean }) {
   const filter = useEntryStore((s) => s.filter);
   const people = useEntryStore((s) => s.people);
   const setFilter = useEntryStore((s) => s.setFilter);
-  const [expanded, setExpanded] = useState(false);
 
-  const active =
-    !!filter.type || !!filter.person || !!filter.direction;
+  const active = !!filter.type || !!filter.person || !!filter.direction;
 
   return (
     <View className="px-5 pb-2 pt-1">
@@ -35,14 +57,6 @@ export function FilterBar() {
             }
           />
         ))}
-        <Pressable
-          onPress={() => setExpanded((v) => !v)}
-          className="rounded-full border border-border bg-surface px-3.5 py-2"
-        >
-          <Text className="text-sm text-ink-soft">
-            {expanded ? '詳細 ▲' : '詳細 ▼'}
-          </Text>
-        </Pressable>
       </ScrollView>
 
       {expanded ? (
@@ -52,8 +66,8 @@ export function FilterBar() {
             onChange={(d) => setFilter({ ...filter, direction: d })}
             segments={[
               { value: undefined, label: 'すべて' },
-              { value: 'did', label: DIRECTION_LABEL.did },
-              { value: 'received', label: DIRECTION_LABEL.received },
+              { value: 'did', label: DIRECTION_SHORT_LABEL.did },
+              { value: 'received', label: DIRECTION_SHORT_LABEL.received },
             ]}
           />
           {people.length > 0 ? (
@@ -83,7 +97,11 @@ export function FilterBar() {
                 );
               })}
             </ScrollView>
-          ) : null}
+          ) : (
+            <Text className="text-xs text-ink-faint">
+              相手を書いた記録が増えると、ここで絞り込めます。
+            </Text>
+          )}
         </View>
       ) : null}
 

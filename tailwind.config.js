@@ -5,7 +5,8 @@
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
-  darkMode: 'class',
+  // Follow the device appearance (see the media query in src/global.css).
+  darkMode: 'media',
   theme: {
     extend: {
       colors: {

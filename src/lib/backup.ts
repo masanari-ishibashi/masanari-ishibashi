@@ -61,7 +61,8 @@ export async function importEntries(
 }
 
 // Validates and normalizes incoming data. Throws a friendly error on bad input.
-function parseBackup(raw: string): Entry[] {
+// Exported for tests.
+export function parseBackup(raw: string): Entry[] {
   let data: unknown;
   try {
     data = JSON.parse(raw);

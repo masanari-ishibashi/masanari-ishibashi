@@ -14,7 +14,7 @@ import { TypeChip } from '@/components/TypeChip';
 import { ENTRY_TYPES, type Direction, type EntryType, type NewEntry } from '@/data/types';
 import { parseISODate, toISODate } from '@/lib/date';
 import { useEntryStore } from '@/store/useEntryStore';
-import { DIRECTION_LABEL, EMOJI_CHOICES } from '@/theme/tokens';
+import { DIRECTION_SHORT_LABEL, EMOJI_CHOICES } from '@/theme/tokens';
 
 type Initial = Partial<NewEntry>;
 
@@ -52,7 +52,9 @@ export function EntryForm({
         type,
         note: note.trim(),
         emoji,
-        person: person.trim() || undefined,
+        // Send '' (not undefined) when cleared so an edit can remove the
+        // person; the repository normalizes blank strings to "no person".
+        person: person.trim(),
         direction: direction ?? undefined,
         date: toISODate(date),
       });
@@ -180,8 +182,8 @@ export function EntryForm({
           onChange={setDirection}
           segments={[
             { value: null, label: '指定なし' },
-            { value: 'did', label: DIRECTION_LABEL.did },
-            { value: 'received', label: DIRECTION_LABEL.received },
+            { value: 'did', label: DIRECTION_SHORT_LABEL.did },
+            { value: 'received', label: DIRECTION_SHORT_LABEL.received },
           ]}
         />
       </ScrollView>

@@ -56,7 +56,7 @@ export default function ReflectScreen() {
                 {total}
               </Text>
               <Text className="mt-2 text-center text-[15px] text-ink-soft">
-                今月、{total} 件の小さな良いことに気づきました。
+                今月気づいた、小さな良いこと
               </Text>
             </>
           )}

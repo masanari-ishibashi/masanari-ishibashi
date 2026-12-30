@@ -46,13 +46,18 @@ function rowToEntry(r: Row): Entry {
 // SQLite-backed repository. The only file that knows about SQL; everything
 // else speaks the EntryRepository interface.
 export class SqliteEntryRepository implements EntryRepository {
-  private db: SQLite.SQLiteDatabase | null = null;
+  // Memoize the open promise (not the handle) so concurrent first calls
+  // share one connection instead of racing to open two.
+  private dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
-  private async getDb(): Promise<SQLite.SQLiteDatabase> {
-    if (!this.db) {
-      this.db = await SQLite.openDatabaseAsync(DB_NAME);
+  private getDb(): Promise<SQLite.SQLiteDatabase> {
+    if (!this.dbPromise) {
+      this.dbPromise = SQLite.openDatabaseAsync(DB_NAME).catch((e) => {
+        this.dbPromise = null; // allow a retry after a failed open
+        throw e;
+      });
     }
-    return this.db;
+    return this.dbPromise;
   }
 
   async init(): Promise<void> {

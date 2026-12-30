@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,6 +12,7 @@ import { EntryForm } from '@/components/EntryForm';
 import { Screen } from '@/components/Screen';
 import { getRepository } from '@/data';
 import type { Entry } from '@/data/types';
+import { confirmDestructive } from '@/lib/dialog';
 import { useEntryStore } from '@/store/useEntryStore';
 
 export default function EditEntryScreen() {
@@ -39,18 +39,15 @@ export default function EditEntryScreen() {
     };
   }, [id]);
 
-  const confirmDelete = () => {
-    Alert.alert('この記録を削除しますか？', '元に戻せません。', [
-      { text: 'キャンセル', style: 'cancel' },
-      {
-        text: '削除',
-        style: 'destructive',
-        onPress: async () => {
-          await remove(id);
-          router.back();
-        },
-      },
-    ]);
+  const confirmDelete = async () => {
+    const ok = await confirmDestructive(
+      'この記録を削除しますか？',
+      '元に戻せません。',
+      '削除'
+    );
+    if (!ok) return;
+    await remove(id);
+    router.back();
   };
 
   return (

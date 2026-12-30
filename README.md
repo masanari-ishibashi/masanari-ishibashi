@@ -153,32 +153,24 @@ PR では GitHub Actions（`.github/workflows/ci.yml`）で両方が自動実行
 
 ---
 
-## 配布手順（EAS Build → TestFlight / Play 内部テスト）
+## 配布（EAS Build → TestFlight / Play 内部テスト）
+
+ビルド設定は `eas.json`（`preview` = 社内配布用 APK、`production` = ストア提出用・
+ビルド番号自動加算）と `app.json` に用意済みです。
+
+- バンドル ID / パッケージ名：`app.sottocho.journal`（個人名を含まない中立な ID）
+- 輸出規制の申告（`ITSAppUsesNonExemptEncryption: false`）と
+  iOS プライバシーマニフェストを設定済み
 
 ```bash
-npm i -g eas-cli
-eas login
-eas build:configure          # eas.json を生成（初回のみ）
+npm i -g eas-cli && eas login && eas init
+eas build --platform ios --profile production
+eas submit --platform ios --latest
 ```
 
-`app.json` の `ios.bundleIdentifier` / `android.package` を自分のものに変更してください
-（現状はプレースホルダ `com.example.kindnote`）。
-
-### iOS（TestFlight）
-```bash
-eas build --platform ios --profile preview      # または production
-eas submit --platform ios --latest              # App Store Connect へ提出
-```
-App Store Connect の TestFlight タブから内部／外部テスターに配布します。
-（Apple Developer Program 登録が必要）
-
-### Android（Play 内部テスト）
-```bash
-eas build --platform android --profile production
-eas submit --platform android --latest          # Play Console へ提出
-```
-Play Console の「内部テスト」トラックにアップロードし、テスターのメールを登録して
-オプトイン URL を共有します。
+アカウントの準備、個人名を出さないための注意点、TestFlight・Google Play での配り方は
+**[docs/release-checklist.md](docs/release-checklist.md)** にまとめています。
+プライバシーポリシーの下書きは [docs/privacy-policy.md](docs/privacy-policy.md) です。
 
 ---
 
@@ -250,4 +242,4 @@ node scripts/make-icons.js assets/images
 ---
 
 ## ライセンス
-MIT（`LICENSE` を参照）
+未定です（ライセンスを定めるまでは、すべての権利を留保します）。
